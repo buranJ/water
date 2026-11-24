@@ -955,7 +955,19 @@ const AddTuForms: FC<{ title: string }> = ({ title }) => {
               rules={[{ required: true, message: t('addTuForms.form.validation.selectType') }]}
               validateTrigger={['onChange', 'onBlur']}
             >
-              <Select size='large' placeholder={t('addTuForms.form.placeholders.techConditionType')}>
+              <Select
+                size='large'
+                placeholder={t('addTuForms.form.placeholders.techConditionType')}
+                onChange={(typeId: number) => {
+                  if (!isCreateMode) return;
+                  // Свободный напор по умолчанию: 0 для типов "вынос", иначе 10.
+                  // Меняем только если там ещё стоит значение по умолчанию (не введено вручную)
+                  const current = form.getFieldValue('free_pressure_connection_point');
+                  if (![undefined, null, '', 0, 10, '0', '10'].includes(current)) return;
+                  const title = (typesTyQuery.data?.find((type) => type.id === typeId)?.title || '').toLowerCase();
+                  form.setFieldsValue({ free_pressure_connection_point: title.includes('вынос') ? 0 : 10 });
+                }}
+              >
                 {typesTyQuery.data?.map((type) => (
                   <Option key={type.id} value={type.id}>
                     {type.title}
