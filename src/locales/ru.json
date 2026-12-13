@@ -317,6 +317,8 @@
       "labels": {
         "filename": "Название файла",
         "filenamePlaceholder": "Введите название файла",
+        "number": "Номер акта",
+        "numberPlaceholder": "Введите номер акта",
         "date": "Дата",
         "datePlaceholder": "Выберите дату"
       },

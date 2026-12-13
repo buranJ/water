@@ -317,6 +317,8 @@
       "labels": {
         "filename": "Файлдын аталышы",
         "filenamePlaceholder": "Файлдын аталышын киргизиңиз",
+        "number": "Актынын номери",
+        "numberPlaceholder": "Актынын номерин киргизиңиз",
         "date": "Дата",
         "datePlaceholder": "Датаны тандаңыз"
       },

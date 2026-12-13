@@ -120,17 +120,19 @@ export interface IActTyResponse {
   status: IActEnum;
   ty: number;
   filename?: string;
+  number?: string | null;
   date?: string;
 }
 
 /**
- * PATCH act_ty: id must be the ACT id (not TU id). Body includes ONLY status (no file).
+ * PATCH act_ty: id must be the TU id (backend looks the act up by ty_id), not the act id.
  */
 export interface IPatchActTyParams {
-  id: number | string; // ACT id
+  id: number | string; // TU id
   body: {
     status?: IActEnum;
     filename?: string;
+    number?: string;
     date?: string;
   };
 }

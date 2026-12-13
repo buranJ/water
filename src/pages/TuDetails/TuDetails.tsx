@@ -95,7 +95,7 @@ export const TuDetails: FC<IProps> = ({ title }) => {
   const [patchTy] = usePatchTyMutation();
   const [patchActTy, { isLoading: isActPatching }] = usePatchActTyMutation();
   const [isActEditOpen, setIsActEditOpen] = useState(false);
-  const [actEditForm] = Form.useForm<{ filename?: string; date?: Dayjs | null }>();
+  const [actEditForm] = Form.useForm<{ filename?: string; number?: string; date?: Dayjs | null }>();
   const [createAct, { isLoading: isActCreating }] = useCreateActTyMutation();
   const [updateActTy, { isLoading: isActUpdating }] = useUpdateActTyMutation();
   // const [triggerGetAct, { isFetching: isActFetching }] = useLazyGetActTyByIdQuery();
@@ -385,7 +385,7 @@ export const TuDetails: FC<IProps> = ({ title }) => {
         message.error(t('tuDetails.act.messages.createFailed', 'Не удалось создать акт'));
         return;
       }
-      await patchActTy({ id: actId, body: { status: 'done' } }).unwrap();
+      await patchActTy({ id, body: { status: 'done' } }).unwrap();
       message.success(t('tuDetails.act.messages.statusUpdated', 'Статус акта обновлён'));
       refetch();
     } catch (e) {
@@ -395,12 +395,12 @@ export const TuDetails: FC<IProps> = ({ title }) => {
   };
 
   const handleFinishAct = async () => {
-    if (!objectData?.act?.id) {
+    if (!id || !objectData?.act?.id) {
       message.error(t('tuDetails.act.messages.statusUpdateFailed', 'Не удалось изменить статус акта'));
       return;
     }
     try {
-      await patchActTy({ id: objectData.act.id, body: { status: 'done' } }).unwrap();
+      await patchActTy({ id, body: { status: 'done' } }).unwrap();
       message.success(t('tuDetails.act.messages.statusUpdated', 'Статус акта обновлён'));
       refetch();
     } catch (e) {
@@ -419,19 +419,21 @@ export const TuDetails: FC<IProps> = ({ title }) => {
     const fileName = act.file ? decodeURIComponent(act.file.split('/').pop() || '') : '';
     actEditForm.setFieldsValue({
       filename: act.filename ?? fileName,
+      number: act.number ?? '',
       date: act.date ? dayjs(act.date) : null
     });
     setIsActEditOpen(true);
   };
 
   const handleSaveActEdit = async () => {
-    if (!objectData?.act?.id) return;
+    if (!id || !objectData?.act?.id) return;
     const values = actEditForm.getFieldsValue();
     try {
       await patchActTy({
-        id: objectData.act.id,
+        id, // ID ТУ: бэкенд ищет акт по ty_id
         body: {
           filename: values.filename?.trim() || undefined,
+          number: values.number?.trim() ?? '',
           date: values.date ? values.date.format('YYYY-MM-DD') : undefined
         }
       }).unwrap();
@@ -857,6 +859,9 @@ export const TuDetails: FC<IProps> = ({ title }) => {
         <Form form={actEditForm} layout='vertical'>
           <Form.Item name='filename' label={t('tuDetails.act.labels.filename', 'Название файла')}>
             <Input placeholder={t('tuDetails.act.labels.filenamePlaceholder', 'Введите название файла')} />
+          </Form.Item>
+          <Form.Item name='number' label={t('tuDetails.act.labels.number', 'Номер акта')}>
+            <Input maxLength={100} placeholder={t('tuDetails.act.labels.numberPlaceholder', 'Введите номер акта')} />
           </Form.Item>
           <Form.Item name='date' label={t('tuDetails.act.labels.date', 'Дата')}>
             <DatePicker format='DD.MM.YYYY' style={{ width: '100%' }} placeholder={t('tuDetails.act.labels.datePlaceholder', 'Выберите дату')} />

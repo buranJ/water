@@ -317,6 +317,8 @@
       "labels": {
         "filename": "File name",
         "filenamePlaceholder": "Enter file name",
+        "number": "Act number",
+        "numberPlaceholder": "Enter act number",
         "date": "Date",
         "datePlaceholder": "Select date"
       },

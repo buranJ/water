@@ -81,6 +81,7 @@ export interface IActTy {
   status: IActEnum;
   ty?: number;
   filename?: string;
+  number?: string | null;
   date?: string;
 }
 
