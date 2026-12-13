@@ -342,7 +342,7 @@ export const EditProtocolTableModal: FC<IProps> = ({ visible, onClose, protocolD
               label='Общий объём воды (м³)'
               rules={[{ type: 'number', min: 0, message: 'Значение не может быть отрицательным' }]}
             >
-              <InputNumber<number> style={{ width: '100%' }} placeholder='0' min={0} step={0.01} disabled={isLoading} precision={2} />
+              <InputNumber<number> style={{ width: '100%' }} placeholder='0' min={0} step={0.001} disabled={isLoading} precision={3} />
             </Form.Item>
           </Col>
 
@@ -352,7 +352,7 @@ export const EditProtocolTableModal: FC<IProps> = ({ visible, onClose, protocolD
               label='Оплачено воды (м³)'
               rules={[{ type: 'number', min: 0, message: 'Значение не может быть отрицательным' }]}
             >
-              <InputNumber<number> style={{ width: '100%' }} placeholder='0' min={0} step={0.01} disabled={isLoading} precision={2} />
+              <InputNumber<number> style={{ width: '100%' }} placeholder='0' min={0} step={0.001} disabled={isLoading} precision={3} />
             </Form.Item>
           </Col>
         </Row>
@@ -364,7 +364,7 @@ export const EditProtocolTableModal: FC<IProps> = ({ visible, onClose, protocolD
               label='Общий объём канализации (м³)'
               rules={[{ type: 'number', min: 0, message: 'Значение не может быть отрицательным' }]}
             >
-              <InputNumber<number> style={{ width: '100%' }} placeholder='0' min={0} step={0.01} disabled={isLoading} precision={2} />
+              <InputNumber<number> style={{ width: '100%' }} placeholder='0' min={0} step={0.001} disabled={isLoading} precision={3} />
             </Form.Item>
           </Col>
 
@@ -374,7 +374,7 @@ export const EditProtocolTableModal: FC<IProps> = ({ visible, onClose, protocolD
               label='Оплачено канализации (м³)'
               rules={[{ type: 'number', min: 0, message: 'Значение не может быть отрицательным' }]}
             >
-              <InputNumber<number> style={{ width: '100%' }} placeholder='0' min={0} step={0.01} disabled={isLoading} precision={2} />
+              <InputNumber<number> style={{ width: '100%' }} placeholder='0' min={0} step={0.001} disabled={isLoading} precision={3} />
             </Form.Item>
           </Col>
         </Row>
@@ -393,7 +393,7 @@ export const EditProtocolTableModal: FC<IProps> = ({ visible, onClose, protocolD
                 <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                   <Text strong>Разница по воде:</Text>
                   <Text strong style={{ color: waterDifference >= 0 ? '#52c41a' : '#ff4d4f' }}>
-                    {waterDifference.toFixed(2)} м³
+                    {waterDifference.toFixed(3)} м³
                   </Text>
                 </div>
 
@@ -407,7 +407,7 @@ export const EditProtocolTableModal: FC<IProps> = ({ visible, onClose, protocolD
                 <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                   <Text strong>Разница по канализации:</Text>
                   <Text strong style={{ color: sewageDifference >= 0 ? '#52c41a' : '#ff4d4f' }}>
-                    {sewageDifference.toFixed(2)} м³
+                    {sewageDifference.toFixed(3)} м³
                   </Text>
                 </div>
 
