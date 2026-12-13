@@ -138,7 +138,13 @@ export const TuDetails: FC<IProps> = ({ title }) => {
       case 'approved':
         return <CheckCircleTwoTone twoToneColor='#52c41a' />;
       case 'done':
-        return <CheckCircleTwoTone twoToneColor='#389e0d' />;
+        // Загруженный акт сразу «Завершен» — номер и дату должно быть можно внести и после этого
+        return (
+          <Flex align='center' gap={8}>
+            <CheckCircleTwoTone twoToneColor='#389e0d' />
+            <EditTwoTone twoToneColor='#fa8c16' style={{ fontSize: 18, cursor: 'pointer' }} onClick={handleOpenActEdit} />
+          </Flex>
+        );
       default:
         return <QuestionCircleTwoTone twoToneColor='#8c8c8c' />;
     }
