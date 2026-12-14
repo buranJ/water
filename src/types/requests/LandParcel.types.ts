@@ -12,6 +12,8 @@ export interface ILandParcel {
   status?: string; // Согласовано / Не согласовано / Согласованно под гарантийное письмо
   council_date?: string; // ✅ НОВОЕ
   request_number?: string; // ✅ НОВОЕ
+  incoming_request_number?: string | null; // Входящий номер запроса БВК
+  incoming_request_date?: string | null; // Дата входящего запроса БВК
   tech_council_date?: string; // ✅ НОВОЕ
   outgoing_number?: string; // Исходящий номер земельного участка
   outgoing_date?: string; // Исходящая дата земельного участка
@@ -21,6 +23,26 @@ export interface ILandParcel {
   creater?: number;
   created_at?: string;
   updated_at?: string;
+  /** ТУ, связанные с участком — только в детальном ответе */
+  technical_conditions?: ILandParcelTy[];
+}
+
+export interface ILandParcelTy {
+  id: number;
+  tu_number?: string | null;
+  request_number?: string | null;
+  object_name?: string | null;
+  address?: string | null;
+}
+
+export type ILandParcelShort = Pick<
+  ILandParcel,
+  'id' | 'address' | 'purpose' | 'status' | 'request_number' | 'outgoing_number' | 'outgoing_date'
+>;
+
+/** exact — тот же дом, near — похожий номер дома, street — та же улица, дом не указан */
+export interface ILandParcelMatch extends ILandParcel {
+  match: 'exact' | 'near' | 'street';
 }
 
 export interface ILandParcelsListResponse {
@@ -48,6 +70,8 @@ export interface ICreateLandParcelParams {
   status?: string; // Согласовано / Не согласовано / Согласованно под гарантийное письмо
   council_date?: string; // ✅ НОВОЕ
   request_number?: string; // ✅ НОВОЕ
+  incoming_request_number?: string | null; // Входящий номер запроса БВК
+  incoming_request_date?: string | null; // Дата входящего запроса БВК
   tech_council_date?: string; // ✅ НОВОЕ
   outgoing_number?: string; // Исходящий номер земельного участка
   outgoing_date?: string; // Исходящая дата земельного участка

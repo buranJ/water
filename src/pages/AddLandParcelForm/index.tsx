@@ -25,6 +25,8 @@ interface FormValues {
   status?: string;
   council_date?: string;
   request_number?: string;
+  incoming_request_number?: string | null;
+  incoming_request_date?: string | null;
   tech_council_date?: string;
   outgoing_number?: string;
   outgoing_date?: string;
@@ -65,6 +67,8 @@ const AddLandParcelForm: FC<AddLandParcelFormProps> = ({ title }) => {
         status: landParcelData.status,
         council_date: landParcelData.council_date,
         request_number: landParcelData.request_number,
+        incoming_request_number: landParcelData.incoming_request_number,
+        incoming_request_date: landParcelData.incoming_request_date,
         tech_council_date: landParcelData.tech_council_date,
         outgoing_number: landParcelData.outgoing_number,
         outgoing_date: landParcelData.outgoing_date,
@@ -116,6 +120,9 @@ const AddLandParcelForm: FC<AddLandParcelFormProps> = ({ title }) => {
         if (values.status) payload.status = values.status;
         if (values.council_date) payload.council_date = values.council_date;
         if (values.request_number?.trim()) payload.request_number = values.request_number;
+        // Пустое значение тоже отправляем, чтобы поле можно было очистить
+        payload.incoming_request_number = values.incoming_request_number?.trim() || null;
+        payload.incoming_request_date = values.incoming_request_date || null;
         if (values.tech_council_date) payload.tech_council_date = values.tech_council_date;
         if (values.outgoing_number?.trim()) payload.outgoing_number = values.outgoing_number;
         if (values.outgoing_date) payload.outgoing_date = values.outgoing_date;
@@ -192,6 +199,25 @@ const AddLandParcelForm: FC<AddLandParcelFormProps> = ({ title }) => {
           <Col span={12}>
             <Form.Item name='request_number' label='Номер запроса'>
               <Input size='large' placeholder='Введите номер запроса' />
+            </Form.Item>
+          </Col>
+        </Row>
+
+        <Row gutter={16}>
+          <Col span={12}>
+            <Form.Item name='incoming_request_number' label='Входящий номер запроса БВК'>
+              <Input size='large' placeholder='Введите входящий номер' />
+            </Form.Item>
+          </Col>
+
+          <Col span={12}>
+            <Form.Item
+              name='incoming_request_date'
+              label='Дата входящего запроса БВК'
+              normalize={(value: Dayjs) => formatDate(value)}
+              getValueProps={(value: string) => ({ value: parseDate(value) })}
+            >
+              <DatePicker size='large' format='DD.MM.YYYY' style={{ width: '100%' }} placeholder='Выберите дату' />
             </Form.Item>
           </Col>
         </Row>

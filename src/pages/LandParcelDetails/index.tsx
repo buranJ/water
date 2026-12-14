@@ -4,6 +4,7 @@ import { Button, Card, Col, Descriptions, message, Modal, Row, Skeleton, Space, 
 import { DeleteOutlined, EditOutlined, FileAddOutlined, LeftOutlined, UploadOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
 import { DashboardLayout } from 'components';
+import { LandParcelStatus } from 'components/LandParcelPicker';
 import './styles.scss';
 
 import {
@@ -33,7 +34,7 @@ const LandParcelDetails: FC<LandParcelDetailsProps> = ({ title }) => {
   console.log('🔍 LandParcelDetails - ID from URL:', id);
 
   // Загружаем данные участка
-  const { data: landParcel, isLoading, error } = useGetLandParcelByIdQuery({ id: id! }, { skip: !id });
+  const { data: landParcel, isLoading, error } = useGetLandParcelByIdQuery({ id: id! }, { skip: !id, refetchOnMountOrArgChange: true });
 
   useEffect(() => {
     console.log('📥 API Response:', { landParcel, isLoading, error });
@@ -184,6 +185,30 @@ const LandParcelDetails: FC<LandParcelDetailsProps> = ({ title }) => {
 
               <Descriptions.Item label='Номер запроса'>
                 <Typography.Text copyable={landParcel.request_number ? true : false}>{landParcel.request_number || '—'}</Typography.Text>
+              </Descriptions.Item>
+
+              <Descriptions.Item label='Входящий номер запроса БВК'>{landParcel.incoming_request_number || '—'}</Descriptions.Item>
+
+              <Descriptions.Item label='Дата входящего запроса БВК'>
+                {landParcel.incoming_request_date ? dayjs(landParcel.incoming_request_date).format('DD.MM.YYYY') : '—'}
+              </Descriptions.Item>
+
+              <Descriptions.Item label='Статус' span={2}>
+                <LandParcelStatus status={landParcel.status} />
+              </Descriptions.Item>
+
+              <Descriptions.Item label='Технические условия' span={2}>
+                {landParcel.technical_conditions?.length ? (
+                  <Space direction='vertical' size={4}>
+                    {landParcel.technical_conditions.map((tu) => (
+                      <Typography.Link key={tu.id} onClick={() => navigate(`/dashboard/technical-conditions/tu-details/${tu.id}`)}>
+                        {[tu.tu_number || `ТУ #${tu.id}`, tu.object_name, tu.address].filter(Boolean).join(' · ')}
+                      </Typography.Link>
+                    ))}
+                  </Space>
+                ) : (
+                  '—'
+                )}
               </Descriptions.Item>
 
               <Descriptions.Item label='Адрес' span={2}>

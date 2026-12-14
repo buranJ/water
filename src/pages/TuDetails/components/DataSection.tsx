@@ -2,6 +2,7 @@ import { FC } from 'react';
 import { useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { Button, Card, Space, Typography } from 'antd';
+import { LandParcelStatus } from 'components/LandParcelPicker';
 import { IStatus6b3Enum } from 'types/common';
 import type { IGetTyById } from 'types/entities/tu';
 
@@ -108,6 +109,19 @@ export const DataSection: FC<DataSectionProps> = ({ objectData }) => {
           {t('tuDetails.titles.objectLocation')}
         </Title>
         <Text>{objectData?.address}</Text>
+        {objectData?.land_parcel_info && (
+          <>
+            <Title level={4} style={{ marginTop: 16 }}>
+              Земельный участок
+            </Title>
+            <Space wrap>
+              <Typography.Link onClick={() => navigate(`/dashboard/land-parcels/${objectData.land_parcel_info?.id}`)}>
+                {objectData.land_parcel_info.address || `Участок #${objectData.land_parcel_info.id}`}
+              </Typography.Link>
+              <LandParcelStatus status={objectData.land_parcel_info.status} />
+            </Space>
+          </>
+        )}
         <Title level={4} style={{ marginTop: 16 }}>
           {t('tuDetails.titles.waterRequired')}
         </Title>

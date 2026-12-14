@@ -1,5 +1,5 @@
 import { IActEnum, IHistoryType, IStageEnum, IStatus6b3Enum, ITyTypeEnum } from 'types/common';
-import { IContractCustomerType } from 'types/requests';
+import { IContractCustomerType, ILandParcelShort } from 'types/requests';
 
 export interface ITechnicalCondition {
   id: number;
@@ -92,6 +92,8 @@ export interface IGetTyById {
   phone_number?: string;
   contract_number?: string;
   contract_date?: string;
+  land_parcel?: number | null;
+  land_parcel_info?: ILandParcelShort | null;
   customer: {
     id: string;
     full_name: string;

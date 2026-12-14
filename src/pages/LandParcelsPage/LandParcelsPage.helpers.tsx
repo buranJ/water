@@ -56,6 +56,22 @@ export const getColumns: IGetColumnsFn = ({ onClick, filters, onFilterChange, ha
       onCell: clickableCellProps
     },
     {
+      title: 'Вх. номер БВК',
+      dataIndex: 'incoming_request_number',
+      key: 'incoming_request_number',
+      width: 180,
+      render: (text) => text || '—',
+      onCell: clickableCellProps
+    },
+    {
+      title: 'Вх. дата БВК',
+      dataIndex: 'incoming_request_date',
+      key: 'incoming_request_date',
+      width: 160,
+      render: (date) => (date ? dayjs(date).format('DD.MM.YYYY') : '—'),
+      onCell: clickableCellProps
+    },
+    {
       title: (
         <div>
           <div>Адрес</div>

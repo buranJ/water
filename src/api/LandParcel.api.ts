@@ -8,6 +8,7 @@ import type {
   IGetAllLandParcelsParams,
   IGetLandParcelByIdParams,
   ILandParcel,
+  ILandParcelMatch,
   ILandParcelsListResponse,
   IUpdateLandParcelParams
 } from 'types/requests';
@@ -20,6 +21,15 @@ export const landParcelApi = createApi({
     getAllLandParcels: build.query<ILandParcelsListResponse, IGetAllLandParcelsParams>({
       query: (params) => ({
         url: '/object/land-parcels/',
+        method: 'GET',
+        params
+      }),
+      providesTags: ['LandParcel']
+    }),
+
+    matchLandParcels: build.query<ILandParcelMatch[], { address: string }>({
+      query: (params) => ({
+        url: '/object/land-parcels/match/',
         method: 'GET',
         params
       }),
@@ -133,6 +143,9 @@ export const landParcelApi = createApi({
 
 export const {
   useGetAllLandParcelsQuery,
+  useLazyGetAllLandParcelsQuery,
+  useMatchLandParcelsQuery,
+  useLazyMatchLandParcelsQuery,
   useGetLandParcelByIdQuery,
   useCreateLandParcelMutation,
   useUpdateLandParcelMutation,

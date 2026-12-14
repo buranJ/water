@@ -5,7 +5,9 @@ import { Button, Col, DatePicker, Form, Input, message, Row, Select, Modal, Typo
 import TextArea from 'antd/es/input/TextArea';
 import dayjs, { Dayjs } from 'dayjs';
 import { DashboardLayout } from 'components';
+import { confirmLandParcel, LandParcelSelect } from 'components/LandParcelPicker';
 import { ITyItem } from 'types/entities';
+import { ILandParcelMatch } from 'types/requests';
 import './style.scss';
 
 import {
@@ -25,6 +27,7 @@ import {
 } from 'api/Customer.api';
 import { useCreateObjectMutation, useLazyGetAllObjectsQuery } from 'api/Object.api';
 import { useGetAllFormulasQuery } from 'api/Formula.api';
+import { useLazyMatchLandParcelsQuery, useMatchLandParcelsQuery } from 'api/LandParcel.api';
 import { useGetRequestSourcesQuery } from 'api/RequestSource.api';
 import {
   useLazyCheckRefuseByCustomerQuery,
@@ -89,6 +92,9 @@ type FormValues = Omit<ITyItem, 'type_ty' | 'customer' | 'application'> & {
   additional_sewage_amount?: string;
   previous_tu_number?: string;
   old_council_date?: string; // Новое поле для "на увеличение нагрузок"
+
+  // Связанный земельный участок
+  land_parcel?: number | null;
 
   // Refusal field
   notes?: string;
@@ -155,6 +161,7 @@ const AddTuForms: FC<{ title: string }> = ({ title }) => {
   const [triggerCheckTuEntity] = useLazyCheckTuByEntityQuery();
   const [triggerGetTyByNumber] = useLazyGetTyByNumberQuery();
   const [triggerObjectNameSuggestions] = useLazyGetObjectNameSuggestionsQuery();
+  const [triggerMatchLandParcels] = useLazyMatchLandParcelsQuery();
   const [objectNameOptions, setObjectNameOptions] = useState<string[]>([]);
   const [isObjectNameDropdownOpen, setIsObjectNameDropdownOpen] = useState(false);
   const objectNameSearchTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -222,9 +229,40 @@ const AddTuForms: FC<{ title: string }> = ({ title }) => {
   const isWaterRequiredDisabled = isSewerRelocation && !isWaterRelocation;
   const isSewageAmountDisabled = isWaterRelocation && !isSewerRelocation;
 
+  // Земельные участки по набранному адресу (подсказка под полем, окно показываем при сохранении)
+  const watchedAddress = Form.useWatch('address', form);
+  const [matchAddress, setMatchAddress] = useState('');
+  useEffect(() => {
+    const timer = setTimeout(() => setMatchAddress((watchedAddress ?? '').trim()), 500);
+    return () => clearTimeout(timer);
+  }, [watchedAddress]);
+  const { currentData: landParcelMatches = [] } = useMatchLandParcelsQuery({ address: matchAddress }, { skip: !matchAddress });
+  const closeParcelsCount = landParcelMatches.filter((m) => m.match !== 'street').length;
+  const streetParcelsCount = landParcelMatches.length - closeParcelsCount;
+
   const onFinish = useCallback(
     async (values: FormValues) => {
       try {
+        let landParcelId = values.land_parcel ?? null;
+        // Проверяем участки до создания заказчика: при возврате к форме ничего лишнего не останется.
+        // При редактировании — только если адрес изменили, чтобы окно не всплывало на каждое сохранение.
+        const address = (values.address ?? '').trim();
+        if (address && !isRefusal && (isCreateMode || address !== (tuQuery.data?.address ?? '').trim())) {
+          let found: ILandParcelMatch[] = [];
+          try {
+            found = (await triggerMatchLandParcels({ address }).unwrap()).filter((m) => m.match !== 'street');
+          } catch (err) {
+            console.error('Не удалось проверить земельные участки', err);
+            message.warning('Не удалось проверить земельные участки по этому адресу, проверьте вручную');
+          }
+          if (found.length > 0) {
+            const chosen = await confirmLandParcel(found, landParcelId);
+            if (chosen === undefined) return;
+            landParcelId = chosen;
+            form.setFieldValue('land_parcel', chosen);
+          }
+        }
+
         if (isCreateMode) {
           // Resolve or create customer
           let customerId: number | undefined;
@@ -322,6 +360,7 @@ const AddTuForms: FC<{ title: string }> = ({ title }) => {
             tech_council_date: values.tech_council_date,
             collector_diametr_water: values.collector_diametr_water,
             parent_tc_number: values.parent_tc_number,
+            land_parcel: landParcelId,
             notes: values.notes
           };
 
@@ -522,6 +561,7 @@ const AddTuForms: FC<{ title: string }> = ({ title }) => {
           customer: tuQuery.data.customer.id,
           group: values.group,
           entity: tuQuery.data.entity,
+          land_parcel: landParcelId,
           parent_tc_number: values.parent_tc_number,
           increase_water: values.increase_water,
           increase_sewage: values.increase_sewage,
@@ -586,6 +626,7 @@ const AddTuForms: FC<{ title: string }> = ({ title }) => {
       triggerCheckEntity,
       triggerCheckTuCustomer,
       triggerCheckTuEntity,
+      triggerMatchLandParcels,
       isRefusal,
       isIncreaseLoads
     ]
@@ -943,6 +984,25 @@ const AddTuForms: FC<{ title: string }> = ({ title }) => {
                 autoSize={{ minRows: 4, maxRows: 10 }}
                 placeholder={t('addTuForms.form.placeholders.address')}
               />
+            </Form.Item>
+          </Col>
+        </Row>
+
+        <Row gutter={16}>
+          <Col span={24}>
+            <Form.Item
+              label='Земельный участок'
+              name='land_parcel'
+              extra={
+                [
+                  closeParcelsCount > 0 && `По этому адресу есть запросы на земельные участки: ${closeParcelsCount}.`,
+                  streetParcelsCount > 0 && `На этой же улице, без точного номера дома: ${streetParcelsCount}.`
+                ]
+                  .filter(Boolean)
+                  .join(' ') || undefined
+              }
+            >
+              <LandParcelSelect matches={landParcelMatches} linked={tuQuery.data?.land_parcel_info} />
             </Form.Item>
           </Col>
         </Row>

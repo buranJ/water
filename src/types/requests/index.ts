@@ -36,6 +36,9 @@ export type {
   IGetAllLandParcelsParams,
   IGetLandParcelByIdParams,
   ILandParcel,
+  ILandParcelMatch,
+  ILandParcelShort,
+  ILandParcelTy,
   ILandParcelsListResponse,
   IUpdateLandParcelParams
 } from './LandParcel.types';
