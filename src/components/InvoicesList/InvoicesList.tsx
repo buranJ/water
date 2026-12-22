@@ -159,7 +159,7 @@ export const InvoicesList: FC<IProps> = ({ invoices }) => {
           <Card key={invoice.id} size='small' style={{ marginBottom: 12 }}>
             <Flex justify='space-between' align='center'>
               <div style={{ flex: 1 }}>
-                <Flex align='center' gap={8} style={{ marginBottom: 8 }}>
+                <Flex align='center' gap={8} wrap style={{ marginBottom: 8 }}>
                   {invoice.is_paid ? (
                     <CheckCircleOutlined style={{ color: '#52c41a' }} aria-label={t('accounting.labels.paid') || 'Оплачен'} />
                   ) : (
@@ -167,7 +167,14 @@ export const InvoicesList: FC<IProps> = ({ invoices }) => {
                   )}
                   <Text strong>#{invoice.invoice_number}</Text>
                   <Tag color={typeInfo.color}>{typeInfo.label}</Tag>
-                  {invoice.is_paid && <Tag color='success'>{t('accounting.messages.paidTag') || 'Оплачен'}</Tag>}
+                  {invoice.is_paid && (
+                    <Tag
+                      color='success'
+                      style={{ margin: 0, padding: '6px 16px', fontSize: 20, lineHeight: '28px', fontWeight: 700, borderWidth: 2 }}
+                    >
+                      {t('accounting.messages.paidTag') || 'Оплачен'}
+                    </Tag>
+                  )}
                 </Flex>
 
                 <div style={{ fontSize: '12px', color: '#666', marginBottom: 4 }}>

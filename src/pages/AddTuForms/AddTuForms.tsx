@@ -1019,13 +1019,13 @@ const AddTuForms: FC<{ title: string }> = ({ title }) => {
                 size='large'
                 placeholder={t('addTuForms.form.placeholders.techConditionType')}
                 onChange={(typeId: number) => {
-                  if (!isCreateMode) return;
-                  // Свободный напор по умолчанию: 0 для типов "вынос" и "канализация", иначе 10.
+                  // Свободный напор по умолчанию: 0 для типов "вынос" и "только канализация", иначе 10
+                  // (в том числе для "водопровода и канализации"). Работает и при смене типа у готового ТУ.
                   // Меняем только если там ещё стоит значение по умолчанию (не введено вручную)
                   const current = form.getFieldValue('free_pressure_connection_point');
                   if (![undefined, null, '', 0, 10, '0', '10'].includes(current)) return;
                   const title = (typesTyQuery.data?.find((type) => type.id === typeId)?.title || '').toLowerCase();
-                  const isZeroPressure = title.includes('вынос') || title.includes('канализац');
+                  const isZeroPressure = title.includes('вынос') || (title.includes('канализац') && !title.includes('водопровод'));
                   form.setFieldsValue({ free_pressure_connection_point: isZeroPressure ? 0 : 10 });
                 }}
               >
